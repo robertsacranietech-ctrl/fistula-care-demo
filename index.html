@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Fistula Care Companion: independent demo prototype for Freedom From Fistula review</title>
+  <meta name="description" content="Independent offline demo prototype of a fistula screening, referral and training companion for district clinical officers and nurses in Malawi. Not affiliated with or endorsed by Freedom From Fistula." />
+  <meta name="theme-color" content="#123f4a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fistula Care" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --teal: #123f4a;
+      --teal-2: #1d5563;
+      --plum: #6d3b5e;
+      --plum-soft: #f4e8f0;
+      --sage: #2f6b5f;
+      --sage-soft: #e4f0ec;
+      --cream: #f8f4ef;
+      --card: #fffdfb;
+      --ink: #1b2528;
+      --muted: #4d5a5e;
+      --line: #e3dad0;
+      --sand: #f1e7dc;
+      --warn-bg: #fdf3e7;
+      --warn-line: #e8c39a;
+      --warn-ink: #4a2f14;
+      --alert: #9b3a3a;
+      --alert-soft: #fbeaea;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink); }
+    body { min-height: 100dvh; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+    .skip { position: absolute; left: 8px; top: -48px; background: #fff; color: var(--teal); padding: 8px 12px; z-index: 80; border-radius: 8px; }
+    .skip:focus { top: 8px; }
+    .sticky-top { position: sticky; top: 0; z-index: 20; }
+    header { background: var(--teal); color: #fff; padding: calc(12px + env(safe-area-inset-top)) 14px 12px; display: flex; gap: 12px; align-items: center; }
+    header img { width: 44px; height: 44px; border-radius: 12px; flex: 0 0 auto; }
+    header h1 { font-size: 19px; margin: 0; line-height: 1.2; letter-spacing: 0.01em; }
+    header p { margin: 2px 0 0; font-size: 13px; color: #d6e4e6; }
+    #netbadge { margin-left: auto; flex: none; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: rgba(255,255,255,0.14); color: #fff; }
+    .demobar { background: var(--plum); color: #fff; padding: 8px 14px; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+    .swstatus { margin: 0; padding: 6px 14px; background: var(--sage-soft); color: #1e443c; font-size: 13px; font-weight: 600; }
+    main { max-width: 720px; margin: 0 auto; padding: 14px 14px calc(96px + env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+    .tab[hidden] { display: none; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(18,63,74,0.05); }
+    h2 { font-size: 1.4rem; margin: 0 0 8px; line-height: 1.25; color: var(--teal); }
+    h3 { font-size: 1.08rem; margin: 16px 0 6px; color: var(--plum); }
+    h3:first-child { margin-top: 0; }
+    p { margin: 0 0 10px; }
+    ul, ol { padding-left: 20px; margin: 6px 0 10px; }
+    li { margin: 3px 0; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .small { font-size: 0.84rem; }
+    .tag { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; line-height: 1.4; margin: 0 4px 6px 0; }
+    .tag.template { background: var(--warn-bg); color: #7a4a16; border: 1px solid var(--warn-line); }
+    .tag.soft { background: var(--sage-soft); color: #1e443c; }
+    .tag.plum { background: var(--plum-soft); color: var(--plum); }
+    .note { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: 12px; padding: 10px 12px; font-size: 0.93rem; margin: 8px 0; }
+    .privacy { background: var(--plum-soft); border: 1px solid #dcbdd2; color: #4a2740; border-radius: 12px; padding: 10px 12px; font-size: 0.93rem; margin: 8px 0; }
+    .section { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 14px; }
+    .section h3 { margin-top: 0; }
+    .check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 15.5px; cursor: pointer; min-height: 44px; }
+    .check:last-child { border-bottom: 0; }
+    .check input { width: 24px; height: 24px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--sage); }
+    .check.flag input { accent-color: var(--alert); }
+    .check input:checked + span { color: var(--muted); }
+    .progress { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+    .bar { flex: 1; height: 10px; background: var(--sand); border-radius: 999px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--sage); transition: width 0.2s; }
+    .progress span { font-size: 13px; font-weight: 700; color: var(--teal); white-space: nowrap; }
+    button.btn { display: inline-block; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer; min-height: 46px; }
+    button.primary { background: var(--sage); color: #fff; border-color: var(--sage); }
+    button.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .rowbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .rowbtns button { flex: 1 1 140px; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #c98bb4; outline-offset: 2px; }
+    label.field { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 4px; color: var(--teal); }
+    input[type=text], input[type=date], input[type=number], input[type=search], select, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #c9bfb0; font-size: 16px; font-family: inherit; background: #fff; color: var(--ink); }
+    textarea { min-height: 72px; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    @media (max-width: 360px) { .grid2 { grid-template-columns: 1fr; } }
+    pre.export { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-size: 13.5px; margin: 10px 0 0; font-family: inherit; }
+    .status { font-size: 13px; color: var(--muted); margin: 6px 0 0; min-height: 18px; }
+    details.ref { border: 1px solid var(--line); border-radius: 14px; padding: 0; margin: 10px 0; background: #fff; overflow: hidden; }
+    details.ref > summary { font-weight: 700; cursor: pointer; color: var(--teal); padding: 13px 14px; min-height: 48px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    details.ref > summary::-webkit-details-marker { display: none; }
+    details.ref > summary::after { content: "+"; font-size: 20px; color: var(--plum); flex: none; }
+    details.ref[open] > summary::after { content: "\2212"; }
+    details.ref .body { padding: 0 14px 12px; }
+    details.ref .body h4 { margin: 10px 0 4px; font-size: 0.98rem; color: var(--plum); }
+    .steps { counter-reset: step; list-style: none; padding-left: 0; }
+    .steps li { position: relative; padding: 6px 0 6px 38px; border-bottom: 1px dashed var(--line); }
+    .steps li:last-child { border-bottom: 0; }
+    .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 6px; width: 26px; height: 26px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip { border: 1px solid #cdbfb2; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; color: var(--teal); background: #fff; cursor: pointer; min-height: 36px; }
+    .chip[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .term { display: grid; grid-template-columns: 1fr; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: #fff; }
+    .term .en { font-weight: 700; color: var(--ink); }
+    .term .ny { color: var(--plum); font-size: 1.05rem; font-weight: 600; }
+    .term .ny.pending { color: var(--muted); font-weight: 500; font-style: italic; font-size: 0.9rem; }
+    .term .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .entry { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 8px 0; background: #fff; }
+    .entry .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .entry .top b { color: var(--teal); }
+    .entry p { margin: 4px 0 0; font-size: 0.94rem; }
+    .entry button { margin-top: 8px; padding: 8px 12px; min-height: 38px; font-size: 14px; }
+    .comp { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+    .comp:last-child { border-bottom: 0; }
+    .comp select { width: auto; min-width: 150px; padding: 9px; }
+    footer.foot { text-align: center; color: var(--muted); font-size: 12.5px; margin: 14px 4px 0; }
+    .rst-credit { display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--muted); font-size: 12.5px; letter-spacing: 0.04em; margin: 22px 4px 0; }
+    .rst-credit .rst-mark { flex: none; opacity: 0.9; color: #0F2537; }
+    .rst-credit span { text-align: center; }
+    .rst-credit b { font-weight: 600; letter-spacing: 0.12em; white-space: nowrap; }
+    nav.bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #fff; border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -2px 10px rgba(18,63,74,0.07); }
+    nav.bottom button { border: 0; background: transparent; color: var(--muted); border-radius: 12px; padding: 6px 2px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.2; }
+    nav.bottom button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    nav.bottom button.active { background: var(--teal); color: #fff; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); background: var(--teal); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 40; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 90vw; text-align: center; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="sticky-top">
+    <header>
+      <img src="icons/icon-192.png" alt="" width="44" height="44" />
+      <div>
+        <h1>Fistula Care Companion</h1>
+        <p>Offline screening, care and training guide, demo</p>
+      </div>
+      <span id="netbadge" aria-live="polite">Online</span>
+    </header>
+    <div class="demobar" role="note">Independent Demo Prototype (not affiliated with Freedom From Fistula). Clinical checklists and Chichewa phrases are starter templates awaiting faculty sign-off.</div>
+    <p class="swstatus" id="swstatus" aria-live="polite">Preparing the offline copy on this device.</p>
+  </div>
+
+  <main id="content">
+    <!-- TAB 1: SCREENING -->
+    <section class="tab" id="tab-screening" aria-labelledby="h-screening">
+      <div class="card">
+        <h2 id="h-screening">Screening and referral</h2>
+        <p class="muted">Starter checklist for district clinical officers and nurses who screen women for obstetric fistula and refer to the Fistula Care Centre at Bwaila Hospital, Lilongwe.</p>
+        <span class="tag template">Starter template, awaiting faculty sign-off</span>
+        <div class="privacy">Privacy first: talk somewhere private, explain each step, and ask permission before any examination. Use a case code, not the woman's name, in this form.</div>
+
+        <div class="grid2">
+          <div><label class="field" for="sCode">Case code (no name)</label><input type="text" id="sCode" autocomplete="off" placeholder="e.g. D-014" /></div>
+          <div><label class="field" for="sDistrict">District or facility</label><input type="text" id="sDistrict" autocomplete="off" /></div>
+        </div>
+        <label class="field" for="sDate">Screening date</label><input type="date" id="sDate" />
+
+        <div class="section">
+          <h3>1. Obstetric history</h3>
+          <div id="list-history"></div>
+          <div class="grid2">
+            <div><label class="field" for="sBirths">Number of births</label><input type="number" id="sBirths" min="0" inputmode="numeric" /></div>
+            <div><label class="field" for="sLabour">Length of last labour</label><input type="text" id="sLabour" autocomplete="off" placeholder="e.g. 2 days" /></div>
+          </div>
+          <label class="field" for="sOutcome">Outcome of last birth</label>
+          <select id="sOutcome"><option value="">Not recorded</option><option>Live baby</option><option>Stillbirth</option><option>Baby died after birth</option><option>Not known</option></select>
+        </div>
+
+        <div class="section">
+          <h3>2. Incontinence symptoms</h3>
+          <div id="list-symptoms"></div>
+          <label class="field" for="sOnset">When did the leaking start?</label>
+          <input type="text" id="sOnset" autocomplete="off" placeholder="e.g. straight after a long labour, 3 months ago" />
+        </div>
+
+        <div class="section">
+          <h3>3. Red flags</h3>
+          <p class="muted small">Any red flag means urgent clinical review, not a routine referral.</p>
+          <div id="list-flags"></div>
+        </div>
+
+        <div class="section">
+          <h3>4. Referral readiness for Bwaila Hospital, Lilongwe</h3>
+          <div id="list-referral"></div>
+          <label class="field" for="sNotes">Notes for the referral letter (no name)</label>
+          <textarea id="sNotes"></textarea>
+        </div>
+
+        <div class="progress"><div class="bar"><i id="sBar"></i></div><span id="sCount">0 of 0</span></div>
+        <div class="rowbtns">
+          <button class="btn primary" id="sBuild" type="button">Build summary</button>
+          <button class="btn teal" id="sCopy" type="button">Copy summary</button>
+          <button class="btn" id="sClear" type="button">Clear form</button>
+        </div>
+        <pre class="export" id="sOut" hidden></pre>
+        <p class="status" id="sStatus" aria-live="polite"></p>
+        <p class="muted small">Answers are saved only on this phone and stay after closing the app.</p>
+      </div>
+      <p class="foot">Independent demo. Not a substitute for local fistula protocols or clinical judgement.</p>
+      <p class="rst-credit"><svg class="rst-mark" viewBox="190 93 644 644" width="30" height="30" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="512.00" y1="727.00" x2="291.38" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="420.62" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="603.38" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="732.62" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/></svg><span>Independent demo built by <b>ROBERT SACRANIE TECH</b></span></p>
+    </section>
+
+    <!-- TAB 2: CARE -->
+    <section class="tab" id="tab-care" aria-labelledby="h-care" hidden>
+      <div class="card">
+        <h2 id="h-care">Care and surgery</h2>
+        <p class="muted">Step-by-step starter reference cards for trainees. Open a card to read it. Ticks are saved on this phone.</p>
+        <span class="tag template">Starter templates, awaiting faculty sign-off</span>
+
+        <details class="ref" open>
+          <summary>Pre-op assessment</summary>
+          <div class="body">
+            <h4>Before the operation</h4>
+            <div class="checklist" data-list="preop"></div>
+          </div>
+        </details>
+
+        <details class="ref">
+          <summary>Simple fistula repair readiness</summary>
+          <div class="body">
+            <p class="muted small">A simple repair is only done by a clinician trained and assessed for it. Complex fistulas are referred to the specialist team at the centre.</p>
+            <h4>Team and setting</h4>
+            <ol class="steps">
+              <li>Confirm the clinician is trained, assessed and signed off for simple repair.</li>
+              <li>Confirm theatre, lighting, instruments, sutures and trained assistants are ready.</li>
+              <li>Confirm the fistula has been classified and judged suitable for simple repair by the supervising surgeon.</li>
+              <li>Confirm anaesthesia or spinal support is arranged as per local protocol.</li>
+              <li>Confirm post-op ward care and catheter supplies are available.</li>
+            </ol>
+            <h4>If any item is missing</h4>
+            <p>Postpone and discuss with the supervising surgeon, or refer to the Fistula Care Centre.</p>
+          </div>
+        </details>
+
+        <details class="ref">
+          <summary>Post-op catheter care and fluid balance</summary>
+          <div class="body">
+            <div class="checklist" data-list="postop"></div>
+            <h4>Fluid balance record</h4>
+            <p class="muted small">Record what the woman drinks and what drains from the catheter, for each shift. Follow the centre's targets.</p>
+            <div class="grid2">
+              <div><label class="field" for="fIn">Drinks in (ml)</label><input type="number" id="fIn" min="0" inputmode="numeric" /></div>
+              <div><label class="field" for="fOut">Catheter urine out (ml)</label><input type="number" id="fOut" min="0" inputmode="numeric" /></div>
+            </div>
+            <label class="field" for="fShift">Shift</label>
+            <select id="fShift"><option>Day</option><option>Evening</option><option>Night</option></select>
+            <div class="rowbtns"><button class="btn primary" id="fAdd" type="button">Add to record</button><button class="btn" id="fClear" type="button">Clear record</button></div>
+            <div id="fLog"></div>
+          </div>
+        </details>
+
+        <details class="ref">
+          <summary>Discharge counselling</summary>
+          <div class="body">
+            <div class="checklist" data-list="discharge"></div>
+            <p class="muted small">The Chichewa tab has counselling phrases and terms to help explain these points.</p>
+          </div>
+        </details>
+      </div>
+      <p class="foot">Independent demo. Follow the centre's own protocols where they differ.</p>
+      <p class="rst-credit"><svg class="rst-mark" viewBox="190 93 644 644" width="30" height="30" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="512.00" y1="727.00" x2="291.38" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="420.62" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="603.38" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="732.62" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/></svg><span>Independent demo built by <b>ROBERT SACRANIE TECH</b></span></p>
+    </section>
+
+    <!-- TAB 3: CHICHEWA -->
+    <section class="tab" id="tab-chichewa" aria-labelledby="h-chichewa" hidden>
+      <div class="card">
+        <h2 id="h-chichewa">Chichewa phrasebook</h2>
+        <p class="muted">Offline English and Chichewa clinical and counselling terms for screening, reassurance, catheter care and follow-up.</p>
+        <div class="note">Draws on our proprietary Dokotala Chichewa-English medical lexicon (reviewed terms and phrase templates). Ready for local clinical team review. Fistula-specific counselling starters are shown in English only until the Chichewa wording is agreed by the clinical team.</div>
+        <label class="field" for="cSearch">Search English or Chichewa</label>
+        <input type="search" id="cSearch" autocomplete="off" placeholder="e.g. urine, bleeding, mkodzo, chipatala" />
+        <div class="chips" id="cChips" role="group" aria-label="Category filter"></div>
+        <p class="muted small" id="cCount" aria-live="polite"></p>
+        <div id="cResults"></div>
+      </div>
+      <p class="foot">Regional variation exists. Use terms together with clear explanation and gestures.</p>
+      <p class="rst-credit"><svg class="rst-mark" viewBox="190 93 644 644" width="30" height="30" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="512.00" y1="727.00" x2="291.38" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="420.62" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="603.38" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="732.62" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/></svg><span>Independent demo built by <b>ROBERT SACRANIE TECH</b></span></p>
+    </section>
+
+    <!-- TAB 4: TRAINING LOG -->
+    <section class="tab" id="tab-training" aria-labelledby="h-training" hidden>
+      <div class="card">
+        <h2 id="h-training">Training log</h2>
+        <p class="muted">Offline competency and case log for clinical officers and nurses in training.</p>
+        <div class="privacy">Record case codes only. Do not write patient names in this log.</div>
+        <div class="grid2">
+          <div><label class="field" for="tName">Trainee name or initials</label><input type="text" id="tName" autocomplete="off" /></div>
+          <div><label class="field" for="tRole">Role</label><select id="tRole"><option>Clinical officer</option><option>Nurse</option><option>Medical officer</option><option>Other</option></select></div>
+        </div>
+        <label class="field" for="tMentor">Supervisor or mentor</label><input type="text" id="tMentor" autocomplete="off" />
+
+        <h3>Competencies</h3>
+        <div id="tComp"></div>
+
+        <h3>Add a case or session</h3>
+        <div class="grid2">
+          <div><label class="field" for="tDate">Date</label><input type="date" id="tDate" /></div>
+          <div><label class="field" for="tCase">Case code</label><input type="text" id="tCase" autocomplete="off" placeholder="e.g. D-014" /></div>
+        </div>
+        <label class="field" for="tType">Activity</label>
+        <select id="tType"><option>Screening</option><option>Referral</option><option>Assisted simple repair</option><option>Performed simple repair (supervised)</option><option>Post-op catheter care</option><option>Discharge counselling</option><option>Follow-up review</option></select>
+        <label class="field" for="tLevel">Supervision</label>
+        <select id="tLevel"><option>Observed</option><option>Assisted</option><option>Supervised</option><option>Independent (signed off)</option></select>
+        <label class="field" for="tReflect">What went well, and what to improve</label>
+        <textarea id="tReflect"></textarea>
+        <div class="rowbtns"><button class="btn primary" id="tAdd" type="button">Save entry</button></div>
+        <p class="status" id="tStatus" aria-live="polite"></p>
+
+        <h3>Saved entries</h3>
+        <div id="tLog"></div>
+        <div class="rowbtns">
+          <button class="btn teal" id="tCopy" type="button">Copy training log</button>
+          <button class="btn" id="tClear" type="button">Clear training log</button>
+        </div>
+        <pre class="export" id="tOut" hidden></pre>
+
+        <div class="note"><b>Offline sharing by USB or SD card:</b> this demo is a small set of files. To share it with phones that have no signal, copy the demo folder onto a USB stick or SD card with a computer, then open the index page on each phone. Saved checklists and logs stay on each phone; use Copy to move a summary or log as plain text.</div>
+      </div>
+      <p class="foot">Independent demo. Competency levels are starter labels for faculty review.</p>
+      <p class="rst-credit"><svg class="rst-mark" viewBox="190 93 644 644" width="30" height="30" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round"><line x1="512.00" y1="727.00" x2="291.38" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="420.62" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="603.38" y2="506.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="727.00" x2="732.62" y2="635.62" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="200.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="506.38" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="200.00" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="382.77" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="512.00" y2="285.77" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="506.38" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="382.77" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="291.38" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="285.77" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="291.38" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="512.00" y2="544.23" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="641.23" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="635.62" x2="824.00" y2="415.00" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="512.00" y1="544.23" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="420.62" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="641.23" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="420.62" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="603.38" y2="323.62" stroke-width="10.00" stroke-linecap="round"/><line x1="824.00" y1="415.00" x2="732.62" y2="194.38" stroke-width="10.00" stroke-linecap="round"/><line x1="603.38" y1="323.62" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/><line x1="732.62" y1="194.38" x2="512.00" y2="103.00" stroke-width="10.00" stroke-linecap="round"/></svg><span>Independent demo built by <b>ROBERT SACRANIE TECH</b></span></p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <nav class="bottom" aria-label="Main">
+    <button type="button" data-tab="screening" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M8.5 13l2 2 4-4"/></svg>Screening</button>
+    <button type="button" data-tab="care"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.3 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.7 6-11z"/><path d="M12 11v5M9.5 13.5h5"/></svg>Care</button>
+    <button type="button" data-tab="chichewa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Chichewa</button>
+    <button type="button" data-tab="training"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h6"/></svg>Training Log</button>
+  </nav>
+
+  <script id="lexicon" type="application/json">[{"en":"pregnant","ny":"woyembekezera","cat":"Maternal care","src":"lexicon","id":"pregnant","conf":"high"},{"en":"pregnancy","ny":"kukhala ndi pakati","cat":"Maternal care","src":"lexicon","id":"pregnancy","conf":"high"},{"en":"labour","ny":"ululu wa kubereka","cat":"Maternal care","src":"lexicon","id":"labour","conf":"high"},{"en":"delivery","ny":"kubereka","cat":"Maternal care","src":"lexicon","id":"delivery","conf":"high"},{"en":"midwife","ny":"namwino","cat":"Maternal care","src":"lexicon","id":"midwife","conf":"high"},{"en":"traditional birth attendant (TBA)","ny":"mzamba","cat":"Maternal care","src":"lexicon","id":"traditional_birth_attendant","conf":"high"},{"en":"bleeding in pregnancy","ny":"kutuluka magazi kumaliseche ali ndi pakati","cat":"Maternal care","src":"lexicon","id":"bleeding_pregnancy","conf":"high"},{"en":"postpartum haemorrhage","ny":"kutaya magazi ambiri pambuyo pa kubereka","cat":"Maternal care","src":"lexicon","id":"pph","conf":"high"},{"en":"pre-eclampsia","ny":"kuthamanga magazi m'nthawi ya kuyembekezera","cat":"Maternal care","src":"lexicon","id":"pre_eclampsia","conf":"high"},{"en":"fits in pregnancy (eclampsia)","ny":"kugwa chifufu ali ndi pakati","cat":"Maternal care","src":"lexicon","id":"eclampsia","conf":"high"},{"en":"breastfeeding","ny":"kuyamwitsa","cat":"Maternal care","src":"lexicon","id":"breastfeeding","conf":"high"},{"en":"newborn","ny":"mwana wobadwa kumene","cat":"Maternal care","src":"lexicon","id":"newborn","conf":"high"},{"en":"danger signs","ny":"zizindikiro zoopsa","cat":"Symptoms and danger signs","src":"lexicon","id":"danger_signs","conf":"high"},{"en":"little urine","ny":"mkodzo wochepa","cat":"Symptoms and danger signs","src":"lexicon","id":"little_urine","conf":"high"},{"en":"bleeding","ny":"kutuluka magazi","cat":"Symptoms and danger signs","src":"lexicon","id":"bleeding","conf":"high"},{"en":"pain","ny":"ululu","cat":"Symptoms and danger signs","src":"lexicon","id":"pain","conf":"high"},{"en":"severe pain","ny":"ululu waukulu kwambiri","cat":"Symptoms and danger signs","src":"lexicon","id":"severe_pain","conf":"high"},{"en":"fever","ny":"kutentha thupi","cat":"Symptoms and danger signs","src":"lexicon","id":"fever","conf":"high"},{"en":"high fever","ny":"kutentha thupi kwambiri","cat":"Symptoms and danger signs","src":"lexicon","id":"high_fever","conf":"high"},{"en":"swelling","ny":"kutupa","cat":"Symptoms and danger signs","src":"lexicon","id":"swelling","conf":"high"},{"en":"weakness","ny":"kufowoka","cat":"Symptoms and danger signs","src":"lexicon","id":"weakness","conf":"high"},{"en":"anaemia","ny":"kuchepa magazi m'thupi","cat":"Symptoms and danger signs","src":"lexicon","id":"anaemia","conf":"high"},{"en":"wound / sore","ny":"chilonda","cat":"Symptoms and danger signs","src":"lexicon","id":"wound","conf":"high"},{"en":"infected wound","ny":"chilonda chomwe chalowa matenda","cat":"Symptoms and danger signs","src":"lexicon","id":"infected_wound","conf":"high"},{"en":"pus","ny":"mafinya","cat":"Symptoms and danger signs","src":"lexicon","id":"pus","conf":"high"},{"en":"itching","ny":"kuyabwa","cat":"Symptoms and danger signs","src":"lexicon","id":"itching","conf":"high"},{"en":"rash","ny":"zidzolo","cat":"Symptoms and danger signs","src":"lexicon","id":"rash","conf":"high"},{"en":"dehydration","ny":"kuchepa madzi m'thupi","cat":"Symptoms and danger signs","src":"lexicon","id":"dehydration","conf":"high"},{"en":"severe dehydration","ny":"kutaya madzi m'thupi kwambiri","cat":"Symptoms and danger signs","src":"lexicon","id":"severe_dehydration","conf":"high"},{"en":"dizziness","ny":"chizungulire","cat":"Symptoms and danger signs","src":"lexicon","id":"dizziness","conf":"high"},{"en":"body","ny":"thupi","cat":"Body and people","src":"lexicon","id":"body","conf":"high"},{"en":"stomach / belly","ny":"m'mimba","cat":"Body and people","src":"lexicon","id":"stomach","conf":"high"},{"en":"blood","ny":"magazi","cat":"Body and people","src":"lexicon","id":"blood","conf":"high"},{"en":"doctor","ny":"dotolo","cat":"Body and people","src":"lexicon","id":"doctor","conf":"high"},{"en":"nurse","ny":"namwino","cat":"Body and people","src":"lexicon","id":"nurse","conf":"high"},{"en":"patient","ny":"odwala","cat":"Body and people","src":"lexicon","id":"patient","conf":"high"},{"en":"hospital","ny":"chipatala","cat":"Body and people","src":"lexicon","id":"hospital","conf":"high"},{"en":"village health worker","ny":"wazaumoyo wa kumudzi","cat":"Body and people","src":"lexicon","id":"village_health_worker","conf":"high"},{"en":"caregiver","ny":"wosamalira wodwala","cat":"Body and people","src":"lexicon","id":"caregiver","conf":"high"},{"en":"health passport (health book)","ny":"health passport (bukhu la chipatala)","cat":"Body and people","src":"lexicon","id":"health_passport","conf":"high"},{"en":"medical history","ny":"mbiri ya matenda anu","cat":"Body and people","src":"lexicon","id":"medical_history","conf":"high"},{"en":"operation","ny":"opaleshoni","cat":"Body and people","src":"lexicon","id":"operation","conf":"high"},{"en":"medicine","ny":"mankhwala","cat":"Body and people","src":"lexicon","id":"medicine","conf":"high"},{"en":"tablet","ny":"piritsi","cat":"Body and people","src":"lexicon","id":"tablet","conf":"high"},{"en":"injection","ny":"jekeseni","cat":"Body and people","src":"lexicon","id":"injection","conf":"high"},{"en":"ambulance","ny":"ambulansi","cat":"Body and people","src":"lexicon","id":"ambulance","conf":"high"},{"en":"hygiene / cleanliness","ny":"ukhondo","cat":"Hygiene and recovery","src":"lexicon","id":"hygiene","conf":"high"},{"en":"hand washing","ny":"kusamba m'manja","cat":"Hygiene and recovery","src":"lexicon","id":"handwashing","conf":"high"},{"en":"soap","ny":"sopo","cat":"Hygiene and recovery","src":"lexicon","id":"soap","conf":"high"},{"en":"clean water","ny":"madzi aukhondo","cat":"Hygiene and recovery","src":"lexicon","id":"clean_water","conf":"high"},{"en":"boiled water (cooled)","ny":"madzi owiritsa","cat":"Hygiene and recovery","src":"lexicon","id":"boiled_water","conf":"high"},{"en":"clean cloth","ny":"nsalu yaukhondo","cat":"Hygiene and recovery","src":"lexicon","id":"cloth","conf":"high"},{"en":"wash the sick person daily","ny":"wodwala azisamba tsiku lililonse","cat":"Hygiene and recovery","src":"lexicon","id":"wash_the_sick","conf":"high"},{"en":"wash the wound with clean water and soap","ny":"tsukani chilonda ndi madzi aukhondo ndi sopo","cat":"Hygiene and recovery","src":"lexicon","id":"wash_wound","conf":"high"},{"en":"bandage","ny":"bandeji","cat":"Hygiene and recovery","src":"lexicon","id":"bandage","conf":"high"},{"en":"rest","ny":"kupumula","cat":"Hygiene and recovery","src":"lexicon","id":"rest","conf":"high"},{"en":"fluids / drinks","ny":"zakumwa","cat":"Hygiene and recovery","src":"lexicon","id":"fluids_drinks","conf":"high"},{"en":"the sick person must drink a lot","ny":"wodwala azimwa zakumwa zambiri","cat":"Hygiene and recovery","src":"lexicon","id":"sick_person_must_drink","conf":"high"},{"en":"proper / good food","ny":"chakudya choyenera","cat":"Hygiene and recovery","src":"lexicon","id":"proper_food","conf":"high"},{"en":"germs","ny":"majeremusi","cat":"Hygiene and recovery","src":"lexicon","id":"germs","conf":"high"},{"en":"prevention","ny":"kupewa","cat":"Hygiene and recovery","src":"lexicon","id":"prevention","conf":"high"},{"en":"urgent / priority","ny":"chofulumira","cat":"Referral and reassurance","src":"lexicon","id":"urgent","conf":"high"},{"en":"emergency","ny":"ngozi","cat":"Referral and reassurance","src":"lexicon","id":"emergency","conf":"high"},{"en":"go to the hospital immediately","ny":"pitani kuchipatala mwamsanga","cat":"Referral and reassurance","src":"lexicon","id":"go_to_hospital_now","conf":"high"},{"en":"call for help / get help now","ny":"itanani thandizo msanga","cat":"Referral and reassurance","src":"lexicon","id":"call_for_help","conf":"high"},{"en":"stay with the sick person","ny":"khalani ndi wodwala","cat":"Referral and reassurance","src":"lexicon","id":"stay_with","conf":"high"},{"en":"consult a doctor","ny":"yankhulani ndi a dokotala","cat":"Referral and reassurance","src":"lexicon","id":"consult_doctor","conf":"high"},{"en":"please","ny":"chonde","cat":"Referral and reassurance","src":"lexicon","id":"please","conf":"high"},{"en":"thank you","ny":"zikomo","cat":"Referral and reassurance","src":"lexicon","id":"thank_you","conf":"high"},{"en":"Keep giving drinks, small sips often.","ny":"Pitirizani kumupatsa zakumwa pang'onopang'ono, kawirikawiri.","cat":"Counselling phrases (Dokotala)","src":"template","id":"keep_giving_fluids","conf":"high"},{"en":"Let him/her rest.","ny":"Mulekeni apumule.","cat":"Counselling phrases (Dokotala)","src":"template","id":"let_rest","conf":"high"},{"en":"Do not wait.","ny":"Musadikire.","cat":"Counselling phrases (Dokotala)","src":"template","id":"do_not_wait","conf":"high"},{"en":"Go now. Do not wait.","ny":"Pitani tsopano. Musadikire.","cat":"Counselling phrases (Dokotala)","src":"template","id":"go_now","conf":"high"},{"en":"Go immediately if you see any one of these signs:","ny":"Pitani mwamsanga mukaona chizindikiro chimodzi mwa zizindikiro izi:","cat":"Counselling phrases (Dokotala)","src":"template","id":"go_if_any_signs","conf":"high"},{"en":"One adult must stay with the sick person all the time, also on the way.","ny":"Munthu wamkulu mmodzi akhale ndi wodwala nthawi zonse, ngakhale panjira.","cat":"Counselling phrases (Dokotala)","src":"template","id":"travel_who_stays","conf":"high"},{"en":"Tell the health worker what you gave and when: {what} at {time}.","ny":"Muuzeni wazaumoyo zimene mwapereka ndi nthawi yake: {what} nthawi ya {time}.","cat":"Counselling phrases (Dokotala)","src":"template","id":"tell_health_worker","conf":"high"},{"en":"Do not use herbs or traditional medicine instead of going to the clinic.","ny":"Musagwiritse ntchito mankhwala azitsamba m'malo mopita kuchipatala.","cat":"Counselling phrases (Dokotala)","src":"template","id":"do_not_herbs_instead","conf":"high"},{"en":"Do not guess the dose; ask the health worker.","ny":"Musangoyerekeza mlingo; funsani wazaumoyo.","cat":"Counselling phrases (Dokotala)","src":"template","id":"do_not_guess_dose","conf":"high"},{"en":"If not better in {d} days, go to the health centre.","ny":"Ngati sakupeza bwino pakatha masiku {d}, pitani kuchipatala.","cat":"Counselling phrases (Dokotala)","src":"template","id":"go_within_days","conf":"high"},{"en":"We can talk here in private. What you tell us stays with the care team.","topic":"Privacy and dignity","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"Leaking urine or stool after childbirth is an injury. It is not your fault, and it can often be repaired.","topic":"Reassurance","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"You can bring someone you trust with you to the examination.","topic":"Privacy and dignity","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"Is it all right if we examine you now? You can ask us to stop at any time.","topic":"Consent","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"We would like to refer you to the Fistula Care Centre at Bwaila Hospital in Lilongwe for assessment.","topic":"Screening and referral","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"Since the birth, does urine leak all the time, even when you are not trying to pass urine?","topic":"Screening and referral","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"Please keep the urine tube (catheter) in place and do not pull on it.","topic":"Catheter care","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"Please drink plenty of fluids, unless the care team tells you otherwise.","topic":"Catheter care","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"Please tell a nurse if the urine tube stops draining, leaks around it, or causes pain.","topic":"Catheter care","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"Please come back for your follow-up visit on the date in your health passport.","topic":"Follow-up","ny":"","cat":"Fistula counselling starters","src":"starter"},{"en":"If you get a fever, heavy bleeding, wound discharge, or the leaking starts again, come back to the health facility.","topic":"Follow-up","ny":"","cat":"Fistula counselling starters","src":"starter"}]</script>
+  <script>
+  (function () {
+    "use strict";
+    var PREFIX = "fistula-demo-v1:";
+    function load(key, fallback) { try { var v = localStorage.getItem(PREFIX + key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } }
+    function save(key, value) { try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); } catch (e) {} }
+    var toastEl = document.getElementById("toast"), toastTimer;
+    function toast(msg) { toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+    /* Tabs */
+    var TABS = ["screening", "care", "chichewa", "training"];
+    function showTab(name, push) {
+      if (TABS.indexOf(name) < 0) name = "screening";
+      TABS.forEach(function (t) {
+        document.getElementById("tab-" + t).hidden = t !== name;
+        var b = document.querySelector('nav button[data-tab="' + t + '"]');
+        b.classList.toggle("active", t === name);
+        if (t === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+      if (push) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll("nav button[data-tab]").forEach(function (b) { b.addEventListener("click", function () { showTab(b.dataset.tab, true); }); });
+
+    /* Generic saved checkbox lists */
+    var LISTS = {
+      history: ["Last birth was at home or on the way to a facility", "Labour lasted longer than one day", "Delivery needed instruments, vacuum or caesarean section", "Baby was stillborn or died after birth", "Previous fistula repair"],
+      symptoms: ["Urine leaks all the time, day and night", "Urine leaks when coughing, laughing or walking", "Stool or wind leaks from the vagina", "Leaking started after childbirth", "Skin around the genitals is sore or broken", "Strong smell of urine on clothes"],
+      flags: ["Fever or feeling very unwell", "Heavy bleeding or bleeding that will not stop", "Severe lower abdominal or pelvic pain", "Unable to pass urine at all", "Foul discharge or pus from the wound or vagina", "Very weak, dizzy or pale (possible severe anaemia)"],
+      referral: ["Woman understands the referral and agrees to travel", "Referral letter written with obstetric history and findings", "Health passport ready to take", "Travel plan and someone to accompany her agreed", "Contact made or appointment planned with the Fistula Care Centre, Bwaila Hospital, Lilongwe", "Woman knows leaking can often be treated and repair may be possible"],
+      preop: ["Confirm identity and consent, using her language where possible", "Review obstetric history, previous repairs and current symptoms", "Check general health: anaemia, nutrition, infection, blood pressure, other illness", "Confirm fistula assessment and classification by the surgical team", "Confirm timing of surgery is appropriate after the injury, as judged by the surgeon", "Explain the operation, catheter care and expected stay in words she understands", "Skin care for sore areas started if needed", "Baseline observations and tests recorded as per local protocol"],
+      postop: ["Catheter drains freely and is not kinked, blocked or pulled", "Catheter bag kept below bladder level and emptied regularly", "Urine colour and amount checked and recorded each shift", "Encourage drinking fluids as advised by the team", "Keep the catheter and genital area clean; change wet pads and linen", "Watch for leaking around the catheter or from the vagina", "Watch for fever, wound discharge, pain or little urine output", "Report any blocked catheter or new leaking to the surgical team promptly", "Help with gentle movement and pressure area care", "Catheter removed only on the surgical team's instruction"],
+      discharge: ["Explain catheter removal and what to expect afterwards", "Advise drinking plenty of fluids", "Advise on hygiene, washing and keeping the area dry", "Advise on rest and avoiding heavy work or lifting for the period advised", "Discuss pelvic rest and family planning advice as given by the team", "Give the follow-up date and write it in the health passport", "Explain warning signs: fever, bleeding, wound discharge, leaking returning", "Explain where to go if warning signs appear", "Check she can repeat the key advice back in her own words"]
+    };
+    function renderList(name, container, onChange) {
+      var saved = load("list:" + name, {});
+      container.innerHTML = "";
+      LISTS[name].forEach(function (text, i) {
+        var lab = document.createElement("label"); lab.className = "check" + (name === "flags" ? " flag" : "");
+        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!saved[i]; cb.dataset.list = name; cb.dataset.i = i;
+        var sp = document.createElement("span"); sp.textContent = text;
+        cb.addEventListener("change", function () { var s = load("list:" + name, {}); s[i] = cb.checked; save("list:" + name, s); if (onChange) onChange(); });
+        lab.appendChild(cb); lab.appendChild(sp); container.appendChild(lab);
+      });
+    }
+    function listState(name) { var s = load("list:" + name, {}); return LISTS[name].map(function (t, i) { return { text: t, on: !!s[i] }; }); }
+
+    /* Screening */
+    var SFIELDS = ["sCode", "sDistrict", "sDate", "sBirths", "sLabour", "sOutcome", "sOnset", "sNotes"];
+    var SLISTS = ["history", "symptoms", "flags", "referral"];
+    function screeningProgress() {
+      var total = 0, done = 0;
+      SLISTS.forEach(function (n) { listState(n).forEach(function (x) { total++; if (x.on) done++; }); });
+      document.getElementById("sBar").style.width = (total ? Math.round(done * 100 / total) : 0) + "%";
+      document.getElementById("sCount").textContent = done + " of " + total + " ticked";
+    }
+    SLISTS.forEach(function (n) { renderList(n, document.getElementById("list-" + n), screeningProgress); });
+    var svals = load("screening", {});
+    SFIELDS.forEach(function (f) {
+      var el = document.getElementById(f); if (svals[f] !== undefined) el.value = svals[f];
+      el.addEventListener("input", function () { var v = load("screening", {}); v[f] = el.value; save("screening", v); });
+      el.addEventListener("change", function () { var v = load("screening", {}); v[f] = el.value; save("screening", v); });
+    });
+    screeningProgress();
+    function screeningSummary() {
+      var v = {}; SFIELDS.forEach(function (f) { v[f] = document.getElementById(f).value.trim(); });
+      var lines = ["FISTULA SCREENING SUMMARY (independent demo, starter template)", "Case code: " + (v.sCode || "Not recorded"), "District or facility: " + (v.sDistrict || "Not recorded"), "Screening date: " + (v.sDate || "Not recorded"), "", "Obstetric history:"];
+      lines.push("- Number of births: " + (v.sBirths || "Not recorded"));
+      lines.push("- Length of last labour: " + (v.sLabour || "Not recorded"));
+      lines.push("- Outcome of last birth: " + (v.sOutcome || "Not recorded"));
+      listState("history").forEach(function (x) { lines.push("- [" + (x.on ? "x" : " ") + "] " + x.text); });
+      lines.push("", "Incontinence symptoms:");
+      listState("symptoms").forEach(function (x) { lines.push("- [" + (x.on ? "x" : " ") + "] " + x.text); });
+      lines.push("- Onset: " + (v.sOnset || "Not recorded"));
+      var flags = listState("flags").filter(function (x) { return x.on; });
+      lines.push("", "Red flags: " + (flags.length ? flags.map(function (x) { return x.text; }).join("; ") : "None ticked"));
+      if (flags.length) lines.push("Action: urgent clinical review before routine referral.");
+      lines.push("", "Referral readiness (Fistula Care Centre, Bwaila Hospital, Lilongwe):");
+      listState("referral").forEach(function (x) { lines.push("- [" + (x.on ? "x" : " ") + "] " + x.text); });
+      lines.push("", "Notes: " + (v.sNotes || "None"));
+      return lines.join("\n");
+    }
+    var sOut = document.getElementById("sOut"), sStatus = document.getElementById("sStatus");
+    document.getElementById("sBuild").addEventListener("click", function () { sOut.hidden = false; sOut.textContent = screeningSummary(); sStatus.textContent = "Summary built. Tap Copy summary to copy it."; });
+    function copyText(text, statusEl, okMsg) {
+      function fallback() {
+        var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+        var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        statusEl.textContent = ok ? "Copied." : "Copy not available. Select the text above and copy it.";
+        if (ok) toast(okMsg);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { statusEl.textContent = "Copied."; toast(okMsg); }, fallback);
+      } else { fallback(); }
+    }
+    document.getElementById("sCopy").addEventListener("click", function () { var t = screeningSummary(); sOut.hidden = false; sOut.textContent = t; copyText(t, sStatus, "Summary copied"); });
+    document.getElementById("sClear").addEventListener("click", function () {
+      if (!confirm("Clear the screening form on this phone?")) return;
+      SFIELDS.forEach(function (f) { document.getElementById(f).value = ""; });
+      save("screening", {});
+      SLISTS.forEach(function (n) { save("list:" + n, {}); renderList(n, document.getElementById("list-" + n), screeningProgress); });
+      screeningProgress(); sOut.hidden = true; sOut.textContent = ""; sStatus.textContent = "Form cleared.";
+    });
+
+    /* Care */
+    ["preop", "postop", "discharge"].forEach(function (n) { renderList(n, document.querySelector('.checklist[data-list="' + n + '"]')); });
+    var FFIELDS = ["fIn", "fOut", "fShift"];
+    function renderFluids() {
+      var log = load("fluids", []), box = document.getElementById("fLog");
+      if (!log.length) { box.innerHTML = '<p class="muted small">No fluid balance entries yet.</p>'; return; }
+      var tin = 0, tout = 0;
+      box.innerHTML = log.map(function (e, i) {
+        tin += Number(e.in) || 0; tout += Number(e.out) || 0;
+        return '<div class="entry"><div class="top"><b>' + esc(e.shift) + ' shift, entry ' + (i + 1) + '</b><span class="muted small">' + esc(e.time) + '</span></div><p>In: ' + esc(e.in || 0) + ' ml. Out: ' + esc(e.out || 0) + ' ml.</p></div>';
+      }).join("") + '<p class="muted small">Total in: ' + tin + ' ml. Total out: ' + tout + ' ml.</p>';
+    }
+    document.getElementById("fAdd").addEventListener("click", function () {
+      var i = document.getElementById("fIn").value, o = document.getElementById("fOut").value;
+      if (i === "" && o === "") { toast("Enter an amount first"); return; }
+      var log = load("fluids", []);
+      var d = new Date();
+      log.push({ shift: document.getElementById("fShift").value, in: i, out: o, time: d.toLocaleString() });
+      save("fluids", log); document.getElementById("fIn").value = ""; document.getElementById("fOut").value = ""; renderFluids();
+    });
+    document.getElementById("fClear").addEventListener("click", function () { if (confirm("Clear the fluid balance record?")) { save("fluids", []); renderFluids(); } });
+    renderFluids();
+
+    /* Chichewa phrasebook */
+    var LEX = JSON.parse(document.getElementById("lexicon").textContent);
+    var CATS = []; LEX.forEach(function (t) { if (CATS.indexOf(t.cat) < 0) CATS.push(t.cat); });
+    var activeCat = "All";
+    var chips = document.getElementById("cChips");
+    ["All"].concat(CATS).forEach(function (c) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = c; b.dataset.cat = c; b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
+      b.addEventListener("click", function () { activeCat = c; chips.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.cat === c ? "true" : "false"); }); renderLex(); });
+      chips.appendChild(b);
+    });
+    function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, ""); }
+    function renderLex() {
+      var q = norm(document.getElementById("cSearch").value.trim());
+      var words = q.split(/\s+/).filter(Boolean);
+      var hits = LEX.filter(function (t) {
+        if (activeCat !== "All" && t.cat !== activeCat) return false;
+        var hay = norm(t.en + " " + t.ny + " " + (t.topic || ""));
+        return words.every(function (w) { return hay.indexOf(w) >= 0; });
+      });
+      document.getElementById("cCount").textContent = hits.length + (hits.length === 1 ? " entry" : " entries") + (activeCat !== "All" ? " in " + activeCat : "");
+      document.getElementById("cResults").innerHTML = hits.length ? hits.map(function (t) {
+        var src = t.src === "starter" ? "Starter counselling phrase (English), Chichewa pending clinical team review" : (t.src === "template" ? "Dokotala Chichewa phrase template" : "Dokotala Chichewa-English lexicon");
+        var ny = t.ny ? '<div class="ny" lang="ny">' + esc(t.ny) + '</div>' : '<div class="ny pending">Chichewa wording to be agreed with the local clinical team</div>';
+        return '<div class="term"><div class="en">' + esc(t.en) + '</div>' + ny + '<div class="meta">' + esc(t.cat) + (t.topic ? ", " + esc(t.topic) : "") + " | " + src + '</div></div>';
+      }).join("") : '<p class="muted">No matching terms. Try another word or choose All.</p>';
+    }
+    document.getElementById("cSearch").addEventListener("input", renderLex);
+    renderLex();
+
+    /* Training log */
+    var COMPS = ["Takes an obstetric history sensitively and in private", "Asks about urine and stool leaking without causing shame", "Recognises red flags and arranges urgent review", "Prepares a clear referral to Bwaila Hospital, Lilongwe", "Supports pre-op assessment and consent", "Cares for the post-op catheter and records fluid balance", "Gives discharge counselling the woman can repeat back", "Uses Chichewa counselling phrases respectfully"];
+    var LEVELS = ["Not started", "Observed", "Assisted", "Supervised", "Signed off"];
+    function renderComp() {
+      var saved = load("comp", {}), box = document.getElementById("tComp"); box.innerHTML = "";
+      COMPS.forEach(function (c, i) {
+        var row = document.createElement("div"); row.className = "comp";
+        var lab = document.createElement("span"); lab.textContent = c; lab.id = "comp-l" + i;
+        var sel = document.createElement("select"); sel.setAttribute("aria-labelledby", lab.id);
+        LEVELS.forEach(function (l) { var o = document.createElement("option"); o.textContent = l; sel.appendChild(o); });
+        sel.value = saved[i] || "Not started";
+        sel.addEventListener("change", function () { var s = load("comp", {}); s[i] = sel.value; save("comp", s); });
+        row.appendChild(lab); row.appendChild(sel); box.appendChild(row);
+      });
+    }
+    renderComp();
+    var TFIELDS = ["tName", "tRole", "tMentor"];
+    var tvals = load("trainee", {});
+    TFIELDS.forEach(function (f) { var el = document.getElementById(f); if (tvals[f] !== undefined) el.value = tvals[f]; el.addEventListener("input", function () { var v = load("trainee", {}); v[f] = el.value; save("trainee", v); }); el.addEventListener("change", function () { var v = load("trainee", {}); v[f] = el.value; save("trainee", v); }); });
+    function renderLog() {
+      var log = load("log", []), box = document.getElementById("tLog");
+      if (!log.length) { box.innerHTML = '<p class="muted small">No entries yet.</p>'; return; }
+      box.innerHTML = log.map(function (e, i) {
+        return '<div class="entry"><div class="top"><b>' + esc(e.type) + '</b><span class="muted small">' + esc(e.date || "No date") + '</span></div><p>Case code: ' + esc(e.code || "Not recorded") + '. Supervision: ' + esc(e.level) + '.</p>' + (e.reflect ? '<p>' + esc(e.reflect) + '</p>' : '') + '<button class="btn" type="button" data-del="' + i + '">Remove</button></div>';
+      }).join("");
+      box.querySelectorAll("button[data-del]").forEach(function (b) { b.addEventListener("click", function () { var l = load("log", []); l.splice(Number(b.dataset.del), 1); save("log", l); renderLog(); }); });
+    }
+    renderLog();
+    var tStatus = document.getElementById("tStatus");
+    document.getElementById("tAdd").addEventListener("click", function () {
+      var log = load("log", []);
+      log.push({ date: document.getElementById("tDate").value, code: document.getElementById("tCase").value.trim(), type: document.getElementById("tType").value, level: document.getElementById("tLevel").value, reflect: document.getElementById("tReflect").value.trim() });
+      save("log", log); document.getElementById("tCase").value = ""; document.getElementById("tReflect").value = ""; renderLog(); tStatus.textContent = "Entry saved on this phone.";
+    });
+    function trainingText() {
+      var comp = load("comp", {}), log = load("log", []);
+      var lines = ["TRAINING LOG (independent demo, starter template)", "Trainee: " + (document.getElementById("tName").value.trim() || "Not recorded"), "Role: " + document.getElementById("tRole").value, "Supervisor or mentor: " + (document.getElementById("tMentor").value.trim() || "Not recorded"), "", "Competencies:"];
+      COMPS.forEach(function (c, i) { lines.push("- " + c + ": " + (comp[i] || "Not started")); });
+      lines.push("", "Cases and sessions:");
+      if (!log.length) lines.push("- None recorded");
+      log.forEach(function (e) { lines.push("- " + (e.date || "No date") + " | " + e.type + " | case " + (e.code || "not recorded") + " | " + e.level + (e.reflect ? " | " + e.reflect : "")); });
+      return lines.join("\n");
+    }
+    var tOut = document.getElementById("tOut");
+    document.getElementById("tCopy").addEventListener("click", function () { var t = trainingText(); tOut.hidden = false; tOut.textContent = t; copyText(t, tStatus, "Training log copied"); });
+    document.getElementById("tClear").addEventListener("click", function () { if (confirm("Clear the training log and competencies on this phone?")) { save("log", []); save("comp", {}); save("trainee", {}); TFIELDS.forEach(function (f) { document.getElementById(f).value = f === "tRole" ? "Clinical officer" : ""; }); renderComp(); renderLog(); tOut.hidden = true; tStatus.textContent = "Training log cleared."; } });
+
+    showTab((location.hash || "").replace("#", ""), false);
+
+    /* Network badge */
+    var badge = document.getElementById("netbadge");
+    function net() { badge.textContent = navigator.onLine ? "Online" : "Offline"; }
+    window.addEventListener("online", net); window.addEventListener("offline", net); net();
+
+    /* Offline copy */
+    var swstatus = document.getElementById("swstatus");
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") {
+      swstatus.textContent = "Opened as a local file. The pages still work on this device.";
+    } else {
+      navigator.serviceWorker.register("./sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function () {
+        swstatus.textContent = "Offline copy saved on this device. After this visit it opens with no signal.";
+      }).catch(function () {
+        swstatus.textContent = "Offline save did not start. The pages still work while this tab is open.";
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
