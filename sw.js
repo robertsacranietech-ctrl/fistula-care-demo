@@ -1,5 +1,5 @@
 /* Fistula Care Companion demo app shell. Bump CACHE when the shell files change. */
-const CACHE = "fistula-care-demo-v1";
+const CACHE = "fistula-care-demo-v2";
 const ASSETS = [
   "./",
   "index.html",
